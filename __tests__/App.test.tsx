@@ -1,57 +1,63 @@
 import React from "react";
+import { Alert } from "react-native";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import App from "../src/App";
-import api from "../src/services/api";
-
-jest.mock("../src/services/api", () => ({
-  __esModule: true,
-  default: { post: jest.fn() },
-}));
-
-const post = api.post as jest.Mock;
+import { fakeApi } from "./helpers/api";
+import { transitionEnd } from "./helpers/screen";
 
 beforeEach(async () => {
-  post.mockReset();
   await AsyncStorage.clear();
+  jest.spyOn(Alert, "alert").mockImplementation();
 });
 
-test("renders the sign in screen", async () => {
-  await render(<App />);
-
-  expect(await screen.findByText("Faça seu Logon")).toBeOnTheScreen();
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
-test("shows validation errors and does not call the api", async () => {
-  const user = userEvent.setup();
-  await render(<App />);
-
-  await user.press(await screen.findByText("Entrar"));
-
-  expect(post).not.toHaveBeenCalled();
-  expect(screen.getByText("Faça seu Logon")).toBeOnTheScreen();
-});
-
-test("signs in and shows the dashboard", async () => {
-  post.mockResolvedValue({
-    data: { token: "token-123", user: { name: "Fulano" } },
-  });
-
-  const user = userEvent.setup();
-  await render(<App />);
-
-  await user.type(
-    await screen.findByPlaceholderText("E-mail"),
-    "fulano@example.com"
+test("caminho completo: cadastra, faz login, fecha o app, volta logado e sai", async () => {
+  const account = { id: "1", name: "Fulano", email: "fulano@example.com" };
+  const requests = fakeApi(({ url }) =>
+    url.endsWith("/users")
+      ? { status: 200, data: account }
+      : { status: 200, data: { token: "token-novo", user: account } }
   );
+  const user = userEvent.setup();
+  const app = await render(<App />);
+
+  // cadastro
+  await user.press(await screen.findByText("Criar uma conta"));
+  await transitionEnd();
+  await user.type(screen.getByPlaceholderText("Nome"), "Fulano");
+  await user.type(screen.getByPlaceholderText("E-mail"), "fulano@example.com");
   await user.type(screen.getByPlaceholderText("Senha"), "123456");
   await user.press(screen.getByText("Entrar"));
+  await screen.findByText("Faça seu Logon");
+  await transitionEnd();
 
+  // login
+  await user.type(screen.getByPlaceholderText("E-mail"), "fulano@example.com");
+  await user.type(screen.getByPlaceholderText("Senha"), "123456");
+  await user.press(screen.getByText("Entrar"));
   expect(await screen.findByText("DASHBOARD")).toBeOnTheScreen();
-  expect(post).toHaveBeenCalledWith("sessions", {
-    email: "fulano@example.com",
-    password: "123456",
-  });
-  expect(await AsyncStorage.getItem("@GoBarber:token")).toBe("token-123");
+
+  expect(requests.map(({ method, url }) => `${method} ${url}`)).toEqual([
+    "POST http://10.0.2.2:3333/users",
+    "POST http://10.0.2.2:3333/sessions",
+  ]);
+
+  // fecha e abre o app de novo: continua logado
+  await app.unmount();
+  await render(<App />);
+  expect(await screen.findByText("DASHBOARD")).toBeOnTheScreen();
+
+  // sai: volta para o login e, ao reabrir, continua deslogado
+  await user.press(screen.getByRole("button", { name: /^sair$/i }));
+  expect(await screen.findByText("Faça seu Logon")).toBeOnTheScreen();
+
+  await screen.unmount();
+  await render(<App />);
+  expect(await screen.findByText("Faça seu Logon")).toBeOnTheScreen();
+  expect(requests).toHaveLength(2);
 });

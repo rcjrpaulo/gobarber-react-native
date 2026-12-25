@@ -26,7 +26,7 @@ interface AuthState {
   user: object;
 }
 
-const Auth = createContext<AuthContextData>({} as AuthContextData);
+const Auth = createContext<AuthContextData | null>(null);
 
 const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [data, setData] = useState<AuthState>({} as AuthState);
