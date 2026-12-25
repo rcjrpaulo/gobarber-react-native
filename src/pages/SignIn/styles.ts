@@ -1,7 +1,9 @@
 import styled from "styled-components/native";
 import { Platform } from "react-native";
 
-import { getBottomSpace } from "react-native-iphone-x-helper";
+interface BottomButtonProps {
+  $bottomSpace: number;
+}
 
 export const Container = styled.View`
   flex: 1;
@@ -27,7 +29,7 @@ export const ForgotPasswordText = styled.Text`
   font-family: "RobotoSlab-Regular";
 `;
 
-export const CreateAccountButton = styled.TouchableOpacity`
+export const CreateAccountButton = styled.TouchableOpacity<BottomButtonProps>`
   position: absolute;
   left: 0;
   bottom: 0;
@@ -35,7 +37,7 @@ export const CreateAccountButton = styled.TouchableOpacity`
   background: #312e38;
   border-top-width: 1px;
   border-color: #232129;
-  padding: 16px 0 ${16 + getBottomSpace()}px;
+  padding: 16px 0 ${(props) => 16 + props.$bottomSpace}px;
 
   justify-content: center;
   align-items: center;

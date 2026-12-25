@@ -5,11 +5,11 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  TextInput,
   Alert,
 } from "react-native";
-import Icon from "react-native-vector-icons/Feather";
+import Icon from "@react-native-vector-icons/feather/static";
 import { useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Form } from "@unform/mobile";
 import { FormHandles } from "@unform/core";
 import * as Yup from "yup";
@@ -18,7 +18,7 @@ import api from "../../services/api";
 
 import getValidationErrors from "../../utils/getValidationErrors";
 
-import Input from "../../components/Input";
+import Input, { InputRef } from "../../components/Input";
 import Button from "../../components/Button";
 
 import logoImg from "../../assets/logo.png";
@@ -38,9 +38,10 @@ interface SignUpFormData {
 
 const SignUp: React.FC = () => {
   const formRef = useRef<FormHandles>(null);
-  const emailInputRef = useRef<TextInput>(null);
-  const passwordInputRef = useRef<TextInput>(null);
+  const emailInputRef = useRef<InputRef>(null);
+  const passwordInputRef = useRef<InputRef>(null);
   const navigation = useNavigation();
+  const { bottom } = useSafeAreaInsets();
 
   const handleSignUp = useCallback(
     async (data: SignUpFormData) => {
@@ -143,7 +144,10 @@ const SignUp: React.FC = () => {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <BackToSignInButton onPress={() => navigation.goBack()}>
+      <BackToSignInButton
+        $bottomSpace={bottom}
+        onPress={() => navigation.goBack()}
+      >
         <Icon name="arrow-left" size={20} color="#fff" />
         <BackToSignInButtonText>Voltar para logon</BackToSignInButtonText>
       </BackToSignInButton>

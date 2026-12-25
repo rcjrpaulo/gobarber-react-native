@@ -5,11 +5,11 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  TextInput,
   Alert,
 } from "react-native";
-import Icon from "react-native-vector-icons/Feather";
+import Icon from "@react-native-vector-icons/feather/static";
 import { useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Yup from "yup";
 
 import { Form } from "@unform/mobile";
@@ -19,7 +19,7 @@ import { useAuth } from "../../hooks/auth";
 
 import getValidationErrors from "../../utils/getValidationErrors";
 
-import Input from "../../components/Input";
+import Input, { InputRef } from "../../components/Input";
 import Button from "../../components/Button";
 
 import logoImg from "../../assets/logo.png";
@@ -40,9 +40,10 @@ interface SignInFormData {
 
 const SignIn: React.FC = () => {
   const formRef = useRef<FormHandles>(null);
-  const passwordInputRef = useRef<TextInput>(null);
+  const passwordInputRef = useRef<InputRef>(null);
 
   const navigation = useNavigation();
+  const { bottom } = useSafeAreaInsets();
 
   const { signIn } = useAuth();
 
@@ -140,7 +141,10 @@ const SignIn: React.FC = () => {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <CreateAccountButton onPress={() => navigation.navigate("SignUp")}>
+      <CreateAccountButton
+        $bottomSpace={bottom}
+        onPress={() => navigation.navigate("SignUp")}
+      >
         <Icon name="log-in" size={20} color="#ff9000" />
         <CreateAccountButtonText>Criar uma conta</CreateAccountButtonText>
       </CreateAccountButton>

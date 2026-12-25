@@ -1,6 +1,9 @@
 import styled from "styled-components/native";
-import { getBottomSpace } from "react-native-iphone-x-helper";
 import { Platform } from "react-native";
+
+interface BottomButtonProps {
+  $bottomSpace: number;
+}
 
 export const Container = styled.View`
   flex: 1;
@@ -16,7 +19,7 @@ export const Title = styled.Text`
   margin: 64px 0 24px;
 `;
 
-export const BackToSignInButton = styled.TouchableOpacity`
+export const BackToSignInButton = styled.TouchableOpacity<BottomButtonProps>`
   position: absolute;
   left: 0;
   bottom: 0;
@@ -24,7 +27,7 @@ export const BackToSignInButton = styled.TouchableOpacity`
   background: #312e38;
   border-top-width: 1px;
   border-color: #232129;
-  padding: 16px 0 ${16 + getBottomSpace()}px;
+  padding: 16px 0 ${(props) => 16 + props.$bottomSpace}px;
 
   justify-content: center;
   align-items: center;

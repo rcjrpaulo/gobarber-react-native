@@ -9,22 +9,22 @@ import React, {
 import { TextInputProps } from "react-native";
 import { useField } from "@unform/core";
 
-import { Container, TextInput, Icon } from "./styles";
+import { Container, TextInput, Icon, IconName } from "./styles";
 
 interface InputProps extends TextInputProps {
   name: string;
-  icon: string;
+  icon: IconName;
 }
 
 interface InputValueReference {
   value: string;
 }
 
-interface InputRef {
+export interface InputRef {
   focus(): void;
 }
 
-const Input: React.RefForwardingComponent<InputRef, InputProps> = (
+const Input: React.ForwardRefRenderFunction<InputRef, InputProps> = (
   { name, icon, ...rest },
   ref
 ) => {
@@ -57,7 +57,7 @@ const Input: React.RefForwardingComponent<InputRef, InputProps> = (
       name: fieldName,
       ref: inputValueRef.current,
       path: "value",
-      setValue(ref: any, value) {
+      setValue(_: any, value) {
         inputValueRef.current.value = value;
         inputElementRef.current.setNativeProps({ text: value });
       },

@@ -5,7 +5,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import AsyncStorage from "@react-native-community/async-storage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import api from "../services/api";
 
@@ -28,19 +28,22 @@ interface AuthState {
 
 const Auth = createContext<AuthContextData>({} as AuthContextData);
 
-const AuthProvider: React.FC = ({ children }) => {
+const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [data, setData] = useState<AuthState>({} as AuthState);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadStoragedData(): Promise<void> {
-      const [token, user] = await AsyncStorage.multiGet([
+      const stored = await AsyncStorage.getMany([
         "@GoBarber:token",
         "@GoBarber:user",
       ]);
 
-      if (token[1] && user[1]) {
-        setData({ token: token[1], user: JSON.parse(user[1]) });
+      const token = stored["@GoBarber:token"];
+      const user = stored["@GoBarber:user"];
+
+      if (token && user) {
+        setData({ token, user: JSON.parse(user) });
       }
 
       setLoading(false);
@@ -49,7 +52,7 @@ const AuthProvider: React.FC = ({ children }) => {
     loadStoragedData();
   }, []);
 
-  const signIn = useCallback(async ({ email, password }) => {
+  const signIn = useCallback(async ({ email, password }: SignInCredentials) => {
     const response = await api.post("sessions", {
       email,
       password,
@@ -57,16 +60,16 @@ const AuthProvider: React.FC = ({ children }) => {
 
     const { token, user } = response.data;
 
-    await AsyncStorage.multiSet([
-      ["@GoBarber:token", token],
-      ["@GoBarber:user", JSON.stringify(user)],
-    ]);
+    await AsyncStorage.setMany({
+      "@GoBarber:token": token,
+      "@GoBarber:user": JSON.stringify(user),
+    });
 
     setData({ token, user });
   }, []);
 
   const signOut = useCallback(async () => {
-    await AsyncStorage.multiRemove(["@GoBarber:token", "@GoBarber:user"]);
+    await AsyncStorage.removeMany(["@GoBarber:token", "@GoBarber:user"]);
 
     setData({} as AuthState);
   }, []);
